@@ -1,0 +1,61 @@
+{
+  "name": "Freedify",
+  "slug": "freedify",
+  "categories": [6],
+  "date_created": "2026-01-19",
+  "type": "ct",
+  "updateable": true,
+  "privileged": false,
+  "interface_port": 8000,
+  "documentation": "https://github.com/tanujdargan/Freedify#readme",
+  "website": "https://github.com/tanujdargan/Freedify",
+  "logo": "https://raw.githubusercontent.com/tanujdargan/Freedify/main/static/icon.png",
+  "config_path": "/opt/freedify/.env",
+  "description": "Freedify is a web-based music and podcast streaming application that enables streaming of lossless and Hi-Res audio from multiple sources including Tidal HiFi, Qobuz Hi-Res, and more. Features AI-powered playlists, DJ mode, lyrics, and podcast support.",
+  "install_methods": [
+    {
+      "type": "default",
+      "script": "ct/freedify.sh",
+      "resources": {
+        "cpu": 2,
+        "ram": 2048,
+        "hdd": 4,
+        "os": "debian",
+        "version": "13"
+      }
+    },
+    {
+      "type": "alpine",
+      "script": "ct/alpine-freedify.sh",
+      "resources": {
+        "cpu": 2,
+        "ram": 1024,
+        "hdd": 2,
+        "os": "alpine",
+        "version": "3.21"
+      }
+    }
+  ],
+  "default_credentials": {
+    "username": null,
+    "password": null
+  },
+  "notes": [
+    {
+      "text": "Configuration file located at `/opt/freedify/.env` - add your API keys here",
+      "type": "info"
+    },
+    {
+      "text": "For Hi-Res 24-bit streaming, you need DAB_SESSION and DAB_VISITOR_ID from dabmusic.xyz cookies",
+      "type": "warning"
+    },
+    {
+      "text": "Add GEMINI_API_KEY for AI Radio, Smart Playlists, and DJ Mode features",
+      "type": "info"
+    },
+    {
+      "text": "Restart service after updating .env: Debian: `systemctl restart freedify`, Alpine: `rc-service freedify restart`",
+      "type": "info"
+    }
+  ]
+}

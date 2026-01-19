@@ -1,10 +1,26 @@
 # Freedify on Proxmox VE
 
-Run Freedify in a lightweight Alpine Linux LXC container on Proxmox VE with a single command!
+Run Freedify in a lightweight LXC container on Proxmox VE!
 
 ## 🚀 Quick Start
 
-Run this command on your Proxmox VE host:
+### Option 1: Community Scripts Format (Recommended)
+
+These scripts follow the [Proxmox VE Community Scripts](https://community-scripts.github.io/ProxmoxVE/) methodology, providing an interactive installer with advanced configuration options.
+
+**Debian (Default - More Stable):**
+```bash
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/tanujdargan/Freedify/main/ct/freedify.sh)"
+```
+
+**Alpine Linux (Lightweight - ~300MB footprint):**
+```bash
+bash -c "$(wget -qLO - https://raw.githubusercontent.com/tanujdargan/Freedify/main/ct/alpine-freedify.sh)"
+```
+
+### Option 2: Simple Installer
+
+Run this command on your Proxmox VE host for a simpler, guided installation:
 
 ```bash
 bash -c "$(wget -qLO - https://raw.githubusercontent.com/tanujdargan/Freedify/main/proxmox-freedify-install.sh)"
@@ -32,19 +48,31 @@ The installer will:
 
 ## ⚙️ Container Specifications
 
-### Default Configuration
-- **OS**: Alpine Linux 3.19 (lightweight!)
+### Debian Configuration (Default - Recommended)
+- **OS**: Debian 13
 - **Disk**: 4GB
+- **RAM**: 2048MB
+- **CPU Cores**: 2
+- **Network**: DHCP (configurable)
+- **Port**: 8000 (configurable)
+- **Python**: Virtual environment in `/opt/freedify/venv`
+- **Service**: systemd
+
+### Alpine Linux Configuration (Lightweight)
+- **OS**: Alpine Linux 3.21
+- **Disk**: 2GB
 - **RAM**: 1024MB
 - **CPU Cores**: 2
 - **Network**: DHCP (configurable)
 - **Port**: 8000 (configurable)
+- **Python**: System packages
+- **Service**: OpenRC
 
 ### Resource Usage
-Alpine Linux keeps the container extremely lightweight:
-- Base OS: ~130MB
-- With Freedify installed: ~300-400MB
-- Runtime memory: ~200-500MB (depending on usage)
+| OS | Base OS | With Freedify | Runtime Memory |
+|:--|:--|:--|:--|
+| Debian 13 | ~300MB | ~600-800MB | ~300-600MB |
+| Alpine 3.21 | ~130MB | ~300-400MB | ~200-500MB |
 
 ## 🎛️ Installation Options
 
@@ -77,34 +105,36 @@ The installer will display the container's IP address when complete.
 
 ### Managing the Service
 
-#### From Proxmox Host
+#### Debian (systemd)
 ```bash
-# Restart service
-pct exec <CTID> -- rc-service freedify restart
+# From Proxmox host
+pct exec <CTID> -- systemctl restart freedify
+pct exec <CTID> -- systemctl stop freedify
+pct exec <CTID> -- systemctl start freedify
+pct exec <CTID> -- systemctl status freedify
 
-# Stop service
-pct exec <CTID> -- rc-service freedify stop
-
-# Start service
-pct exec <CTID> -- rc-service freedify start
-
-# Check status
-pct exec <CTID> -- rc-service freedify status
-
-# Access container shell
-pct enter <CTID>
+# From inside container
+systemctl restart freedify
+systemctl status freedify
+journalctl -u freedify -f  # View logs
 ```
 
-#### From Inside Container
+#### Alpine (OpenRC)
 ```bash
-# Enter the container first
-pct enter <CTID>
+# From Proxmox host
+pct exec <CTID> -- rc-service freedify restart
+pct exec <CTID> -- rc-service freedify stop
+pct exec <CTID> -- rc-service freedify start
+pct exec <CTID> -- rc-service freedify status
 
-# Then use these commands
+# From inside container
 rc-service freedify restart
-rc-service freedify stop
-rc-service freedify start
 rc-service freedify status
+```
+
+#### Access Container Shell
+```bash
+pct enter <CTID>
 ```
 
 ### Adding/Updating API Keys
@@ -126,6 +156,10 @@ TICKETMASTER_API_KEY=your_key_here
 
 3. Restart the service:
 ```bash
+# Debian
+pct exec <CTID> -- systemctl restart freedify
+
+# Alpine
 pct exec <CTID> -- rc-service freedify restart
 ```
 
